@@ -17,9 +17,26 @@ const App = () => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const [errorMessage, setErrorMessage] = useState('');
+  const [isLoading, setLoading] = useState(false),
 
   const fetchMovies = async () => {
-    try{
+    setLoading(true);
+    setErrorMessage('');
+
+    try{ 
+      const endpoint = `${API_BASE_URL}/discover/movie?sort_by=popularity.desc`;
+      const response =  await fetch(endpoint, API_OPTIONS);
+
+      alert(response);
+      if(!response.ok){
+        throw new Error ('failed to fetch movie');
+      }
+      const data = await response.json();
+      if(data.Response === 'False') {
+        setErrorMessage(data.Error || 'failed' );
+        setMoviesList([]);
+        return;
+      }
 
     } catch (error) {
       console.error(`Error fetching movies: ${error}`);
@@ -28,7 +45,7 @@ const App = () => {
   }
 
 useEffect( () => {
-
+    fetchMovies();
 }, []);
 
   return (
@@ -42,7 +59,8 @@ useEffect( () => {
       
       </header>
        <section className='all-movies'>
-         
+         <h2>All movies</h2>
+         {errorMessage && <p className='text-red-500'>{errorMessage}</p>}
        </section>
       
       </div>
